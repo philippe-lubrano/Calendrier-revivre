@@ -55,6 +55,7 @@ export default function PublicCalendar({ category }) {
     );
   }
 
+  // Listen to Firestore slots collection
   useEffect(() => {
     const q = query(
       collection(db, 'slots'),
