@@ -9,8 +9,8 @@ L'application propose trois calendriers indépendants :
 | Calendrier | URL |
 |------------|-----|
 | Groupes de parole en visio | `/groupes-visio` |
-| Groupes en présentiel | `/groupes-presentiel` |
-| Sorties conviviales | `/sorties-conviviales` |
+| Activités à Toulouse | `/activites-toulouse` |
+| Ateliers & Groupes thématiques | `/ateliers-groupes-thematiques` |
 
 - **Accueil (`/`)** : liste les trois calendriers.
 - **Calendrier** : calendrier interactif avec react-calendar, filtré sur le calendrier concerné.
@@ -61,7 +61,7 @@ Collection `slots` :
 |-------------|----------|--------------------------------------------------------------------------|
 | `date`      | string   | Date au format `YYYY-MM-DD`                                              |
 | `time`      | string   | Horaire, ex : `19h-21h`                                                  |
-| `category`  | string   | Calendrier du créneau : `groupes-visio`, `groupes-presentiel` ou `sorties-conviviales` |
+| `category`  | string   | Calendrier du créneau : `groupes-visio`, `activites-toulouse` ou `ateliers-groupes-thematiques` |
 | `animators` | array    | Tableau d'objets `{ name: string }` (max 2)                              |
 
 Chaque calendrier ne lit que les créneaux dont `category` correspond à son URL.

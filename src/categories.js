@@ -8,18 +8,18 @@ export const CATEGORIES = [
       'Inscrivez-vous pour animer un groupe de parole en visioconférence.',
   },
   {
-    slug: 'groupes-presentiel',
-    label: 'Groupes en présentiel',
-    shortLabel: 'Présentiel',
+    slug: 'activites-toulouse',
+    label: 'Activités à Toulouse',
+    shortLabel: 'Toulouse',
     icon: '🏠',
-    description:
-      'Inscrivez-vous pour animer un groupe de parole en présentiel.',
+    description: 'Inscrivez-vous pour animer une activité à Toulouse.',
   },
   {
-    slug: 'sorties-conviviales',
-    label: 'Sorties conviviales',
-    shortLabel: 'Sorties',
+    slug: 'ateliers-groupes-thematiques',
+    label: 'Ateliers & Groupes thématiques',
+    shortLabel: 'Ateliers',
     icon: '🎉',
-    description: 'Inscrivez-vous pour animer une sortie conviviale.',
+    description:
+      'Inscrivez-vous pour animer un atelier ou un groupe thématique.',
   },
 ];
