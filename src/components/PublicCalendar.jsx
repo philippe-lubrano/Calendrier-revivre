@@ -1,18 +1,67 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { useSearchParams } from 'react-router-dom';
 import { db } from '../firebase';
 import Modal from './Modal';
 
-export default function PublicCalendar() {
+const MONTH_PARAM_PATTERN = /^(\d{4})-(\d{2})$/;
+
+// Lit un paramètre d'URL "?month=YYYY-MM" et renvoie le 1er jour du mois.
+function parseMonthParam(value) {
+  const match = MONTH_PARAM_PATTERN.exec(value ?? '');
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return null;
+  return new Date(year, month - 1, 1);
+}
+
+function toMonthParam(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+function startOfCurrentMonth() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), 1);
+}
+
+export default function PublicCalendar({ category }) {
   const [slots, setSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [readError, setReadError] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const monthParam = searchParams.get('month');
+
+  const activeStartDate = useMemo(
+    () => parseMonthParam(monthParam) ?? startOfCurrentMonth(),
+    [monthParam]
+  );
+
+  function handleActiveStartDateChange({ activeStartDate: nextDate, view }) {
+    if (view !== 'month' || !nextDate) return;
+    const nextMonth = toMonthParam(nextDate);
+    if (nextMonth === monthParam) return;
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+        params.set('month', nextMonth);
+        return params;
+      },
+      { replace: true }
+    );
+  }
 
   useEffect(() => {
-    const unsub = onSnapshot(
+    const q = query(
       collection(db, 'slots'),
+      where('category', '==', category.slug)
+    );
+    const unsub = onSnapshot(
+      q,
       (snapshot) => {
         const data = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         setSlots(data);
@@ -28,7 +77,7 @@ export default function PublicCalendar() {
       }
     );
     return () => unsub();
-  }, []);
+  }, [category.slug]);
 
   // Build a map for quick lookup: date string -> slot
   const slotMap = {};
@@ -74,8 +123,16 @@ export default function PublicCalendar() {
   return (
     <div className="calendar-wrapper">
       <div className="calendar-hero">
-        <h1 className="calendar-title">Calendrier des créneaux</h1>
-        <p className="calendar-subtitle">Cliquez sur un jour disponible pour vous inscrire</p>
+        <h1 className="calendar-title">
+          <span className="calendar-title-icon" aria-hidden="true">
+            {category.icon}
+          </span>
+          {category.label}
+        </h1>
+        <p className="calendar-subtitle">{category.description}</p>
+        <p className="calendar-hint">
+          Cliquez sur un jour disponible pour vous inscrire
+        </p>
       </div>
       {readError && <p className="form-message">{readError}</p>}
       <div className="calendar-legend">
@@ -88,6 +145,8 @@ export default function PublicCalendar() {
       </div>
       <div className="calendar-container">
         <Calendar
+          activeStartDate={activeStartDate}
+          onActiveStartDateChange={handleActiveStartDateChange}
           onClickDay={handleDayClick}
           tileClassName={getTileClassName}
           tileDisabled={getTileDisabled}

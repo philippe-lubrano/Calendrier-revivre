@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   collection,
   addDoc,
@@ -6,11 +7,11 @@ import {
   doc,
   onSnapshot,
   query,
-  orderBy,
+  where,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
-export default function Admin() {
+export default function Admin({ category }) {
   const [activeTab, setActiveTab] = useState('create');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
@@ -20,11 +21,16 @@ export default function Admin() {
   const [readError, setReadError] = useState('');
 
   useEffect(() => {
-    const q = query(collection(db, 'slots'), orderBy('date', 'asc'));
+    const q = query(
+      collection(db, 'slots'),
+      where('category', '==', category.slug)
+    );
     const unsub = onSnapshot(
       q,
       (snapshot) => {
-        const data = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const data = snapshot.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
         setSlots(data);
         setReadError('');
       },
@@ -38,7 +44,7 @@ export default function Admin() {
       }
     );
     return () => unsub();
-  }, []);
+  }, [category.slug]);
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -49,6 +55,7 @@ export default function Admin() {
       await addDoc(collection(db, 'slots'), {
         date,
         time: time.trim(),
+        category: category.slug,
         animators: [],
       });
       setDate('');
@@ -97,8 +104,15 @@ export default function Admin() {
   return (
     <div className="admin-wrapper">
       <div className="admin-header">
-        <h1 className="admin-title">Administration</h1>
-        <p className="admin-subtitle">Gérez les créneaux d'animation</p>
+        <h1 className="admin-title">Consultation</h1>
+        <p className="admin-subtitle">
+          <span className="admin-category">
+            <span aria-hidden="true">{category.icon}</span> {category.label}
+          </span>
+        </p>
+        <Link to={`/${category.slug}`} className="admin-back-link">
+          ← Voir le calendrier public
+        </Link>
       </div>
       <div className="admin-tabs">
         <button

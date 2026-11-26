@@ -4,13 +4,22 @@ Application de réservation de créneaux d'animation construite avec **Vite + Re
 
 ## Fonctionnalités
 
-- **Vue publique (/)** : Calendrier interactif avec react-calendar.
+L'application propose trois calendriers indépendants :
+
+| Calendrier | URL |
+|------------|-----|
+| Groupes de parole en visio | `/groupes-visio` |
+| Groupes en présentiel | `/groupes-presentiel` |
+| Sorties conviviales | `/sorties-conviviales` |
+
+- **Accueil (`/`)** : liste les trois calendriers.
+- **Calendrier** : calendrier interactif avec react-calendar, filtré sur le calendrier concerné.
   - Jours avec créneaux disponibles (< 2 animateurs) : pastille verte, cliquables.
   - Jours complets (2 animateurs) : grisés et non cliquables.
   - Modale d'inscription : prénom + case d'engagement + envoi vers Firestore.
-- **Vue admin (/admin)** :
-  - Onglet **Créer** : formulaire pour ajouter un nouveau créneau (date + heure).
-  - Onglet **Récapitulatif** : tableau trié des créneaux avec état et bouton de suppression.
+  - Paramètre `?month=YYYY-MM` (ex : `/groupes-visio?month=2026-11`) : ouvre le calendrier sur le mois demandé. Le mois affiché est ensuite maintenu dans l'URL lors de la navigation, ce qui rend chaque lien partageable. Une valeur absente ou invalide affiche le mois courant.
+
+Les trois calendriers sont définis dans [`src/categories.js`](src/categories.js) : ajouter une entrée à ce tableau crée automatiquement la route publique correspondante.
 
 ## Prérequis
 
@@ -48,11 +57,16 @@ Ces valeurs se trouvent dans la console Firebase → Paramètres du projet → G
 
 Collection `slots` :
 
-| Champ       | Type     | Description                                   |
-|-------------|----------|-----------------------------------------------|
-| `date`      | string   | Date au format `YYYY-MM-DD`                   |
-| `time`      | string   | Horaire, ex : `19h-21h`                       |
-| `animators` | array    | Tableau d'objets `{ name: string }` (max 2)   |
+| Champ       | Type     | Description                                                              |
+|-------------|----------|--------------------------------------------------------------------------|
+| `date`      | string   | Date au format `YYYY-MM-DD`                                              |
+| `time`      | string   | Horaire, ex : `19h-21h`                                                  |
+| `category`  | string   | Calendrier du créneau : `groupes-visio`, `groupes-presentiel` ou `sorties-conviviales` |
+| `animators` | array    | Tableau d'objets `{ name: string }` (max 2)                              |
+
+Chaque calendrier ne lit que les créneaux dont `category` correspond à son URL.
+
+> **Créneaux existants** : les documents créés avant l'ajout du champ `category` n'apparaissent dans aucun calendrier. Ajoutez-leur le champ `category` (Console Firebase → Firestore Database → collection `slots`) avec la valeur du calendrier souhaité.
 
 ### Règles Firestore (important)
 
@@ -72,7 +86,7 @@ service cloud.firestore {
 }
 ```
 
-⚠️ Ces règles sont permissives (MVP / démo). Pour la production, ajoutez une authentification et limitez les droits admin (création/suppression) aux utilisateurs autorisés.
+⚠️ Ces règles sont permissives (MVP / démo). Pour la production, ajoutez une authentification et limitez les droits d'écriture (création/suppression) aux utilisateurs autorisés.
 
 ## Lancer le serveur de développement
 
