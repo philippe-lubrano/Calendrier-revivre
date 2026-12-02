@@ -261,13 +261,41 @@ body {
   justify-content: center !important;
 }
 
-/* Jours sans créneau ou complets : texte discret, pas de fond */
-.react-calendar__tile:disabled,
-.react-calendar__tile.tile-full {
+/* Jours sans créneau : texte discret, pas de fond */
+.react-calendar__tile:disabled {
   background: none !important;
   color: #d1d5db !important;
   cursor: default !important;
   opacity: 1 !important;
+}
+
+/* Groupes complets : consultables (lecture seule), avec un repère rouge */
+.react-calendar__tile.tile-full {
+  position: relative;
+  font-weight: 700;
+  color: var(--color-text-muted) !important;
+  background: none !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+}
+
+.react-calendar__tile.tile-full::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  background-color: var(--color-full);
+  border-radius: 50%;
+}
+
+.react-calendar__tile.tile-full:enabled:hover,
+.react-calendar__tile.tile-full:enabled:focus {
+  background-color: #f1f5f9 !important;
+  color: var(--color-full) !important;
+  transform: scale(1.08);
 }
 
 /* Jours disponibles */
@@ -430,6 +458,33 @@ body {
 
 .modal-existing-animator span {
   font-weight: 700;
+}
+
+.modal-readonly-note {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+}
+
+.modal-animators {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.modal-animators li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  border-left: 3px solid var(--color-primary);
 }
 
 .modal-separator {

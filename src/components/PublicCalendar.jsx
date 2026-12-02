@@ -106,17 +106,15 @@ export default function PublicCalendar({ category }) {
   function getTileDisabled({ date, view }) {
     if (view !== 'month') return false;
     const key = toLocalDateString(date);
-    const slot = slotMap[key];
-    // Disable if no slot exists for this date, or if slot is full
-    if (!slot) return true;
-    if (slot.animators && slot.animators.length >= 2) return true;
-    return false;
+    // Seuls les jours sans créneau sont désactivés.
+    // Les groupes complets restent cliquables (consultation en lecture seule).
+    return !slotMap[key];
   }
 
   function handleDayClick(date) {
     const key = toLocalDateString(date);
     const slot = slotMap[key];
-    if (slot && slot.animators && slot.animators.length < 2) {
+    if (slot) {
       setSelectedSlot(slot);
     }
   }
@@ -132,7 +130,8 @@ export default function PublicCalendar({ category }) {
         </h1>
         <p className="calendar-subtitle">{category.description}</p>
         <p className="calendar-hint">
-          Cliquez sur un jour disponible pour vous inscrire
+          Cliquez sur un jour disponible pour vous inscrire, ou sur un groupe
+          complet pour voir les personnes inscrites
         </p>
       </div>
       {readError && <p className="form-message">{readError}</p>}
