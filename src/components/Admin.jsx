@@ -8,6 +8,8 @@ import {
   onSnapshot,
   query,
   where,
+  updateDoc,
+  arrayRemove,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
@@ -80,6 +82,23 @@ export default function Admin({ category }) {
     } catch (err) {
       if (err?.code === 'permission-denied') {
         setMessage('Suppression refusée par les règles Firestore.');
+      }
+      console.error(err);
+    }
+  }
+
+  async function handleRemovePerson(slot, field, name) {
+    const roleLabel = field === 'observers' ? 'observateur / observatrice' : 'animateur / animatrice';
+    if (!window.confirm(`Retirer ${name} (${roleLabel}) de ce créneau ?`)) return;
+    try {
+      await updateDoc(doc(db, 'slots', slot.id), {
+        [field]: arrayRemove({ name }),
+      });
+    } catch (err) {
+      if (err?.code === 'permission-denied') {
+        setMessage('Retrait refusé par les règles Firestore.');
+      } else {
+        setMessage('Erreur lors du retrait de la personne inscrite.');
       }
       console.error(err);
     }
@@ -168,6 +187,7 @@ export default function Admin({ category }) {
         <>
           <h2 className="tab-panel-title">Récapitulatif des créneaux</h2>
           {readError && <p className="form-message">{readError}</p>}
+          {message && <p className="form-message">{message}</p>}
           {slots.length === 0 ? (
             <p className="no-slots">Aucun créneau pour le moment.</p>
           ) : (
@@ -178,6 +198,7 @@ export default function Admin({ category }) {
                     <th>Date</th>
                     <th>Heure</th>
                     <th>Animateurs</th>
+                    <th>Observateurs</th>
                     <th>État</th>
                     <th>Action</th>
                   </tr>
@@ -190,9 +211,55 @@ export default function Admin({ category }) {
                         <td>{formatDate(slot.date)}</td>
                         <td>{slot.time}</td>
                         <td>
-                          {slot.animators && slot.animators.length > 0
-                            ? slot.animators.map((a) => a.name).join(', ')
-                            : <em>Aucun animateur</em>}
+                          {slot.animators && slot.animators.length > 0 ? (
+                            <ul className="person-list">
+                              {slot.animators.map((a, index) => (
+                                <li key={`${a.name}-${index}`} className="person-chip">
+                                  <span>{a.name}</span>
+                                  <button
+                                    type="button"
+                                    className="person-remove"
+                                    onClick={() =>
+                                      handleRemovePerson(slot, 'animators', a.name)
+                                    }
+                                    aria-label={`Retirer ${a.name}`}
+                                    title={`Retirer ${a.name}`}
+                                  >
+                                    ×
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <em>Aucun animateur</em>
+                          )}
+                        </td>
+                        <td>
+                          {slot.observers && slot.observers.length > 0 ? (
+                            <ul className="person-list">
+                              {slot.observers.map((o, index) => (
+                                <li
+                                  key={`${o.name}-${index}`}
+                                  className="person-chip person-chip--observer"
+                                >
+                                  <span>{o.name}</span>
+                                  <button
+                                    type="button"
+                                    className="person-remove"
+                                    onClick={() =>
+                                      handleRemovePerson(slot, 'observers', o.name)
+                                    }
+                                    aria-label={`Retirer ${o.name}`}
+                                    title={`Retirer ${o.name}`}
+                                  >
+                                    ×
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <em>Aucun observateur</em>
+                          )}
                         </td>
                         <td>
                           <span className={`status-badge ${status.className}`}>

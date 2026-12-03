@@ -130,8 +130,8 @@ export default function PublicCalendar({ category }) {
         </h1>
         <p className="calendar-subtitle">{category.description}</p>
         <p className="calendar-hint">
-          Cliquez sur un jour disponible pour vous inscrire, ou sur un groupe
-          complet pour voir les personnes inscrites
+          Cliquez sur un jour pour vous inscrire comme animateur / animatrice,
+          ou comme observateur / observatrice (même si le groupe est complet)
         </p>
       </div>
       {readError && <p className="form-message">{readError}</p>}
